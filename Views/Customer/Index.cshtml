@@ -1,0 +1,63 @@
+﻿@model IEnumerable<DFA_EF_COREMVC.Models.Customer>
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<h2>Customers</h2>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr><th>Id</th><th>Name</th><th>Email</th><th>Active</th><th>Created</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model)
+        {
+            <tr>
+                <td>@c.Id</td>
+                <td>@c.Name</td>
+                <td>@c.Email</td>
+                <td>@(c.IsActive ? "Yes" : "No")</td>
+                <td>@c.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-primary">
+                        <i class="fa fa-edit"></i>
+                    </a>
+                </td>
+                <td>
+                    <!-- Delete Button -->
+                    <button type="button" class="btn btn-danger" onclick="confirmDelete('@c.Id')">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                    <!-- Hidden form for POST -->
+                    <form id="delete-form-@c.Id" asp-action="Delete" method="post">
+                        <input type="hidden" name="id" value="@c.Id" />
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        function confirmDelete(id) {
+            Swal.fire({
+                title: "Are you sure?",
+                text: "This record will be marked inactive.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonText: "Yes, delete it!",
+                cancelButtonText: "Cancel"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById("delete-form-" + id).submit();
+                }
+            });
+        }
+    </script>
+}
